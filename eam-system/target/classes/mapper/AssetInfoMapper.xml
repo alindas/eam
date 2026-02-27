@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    AssetInfoMapper 的XML映射文件
+    当 BaseMapper 提供的默认方法无法满足需求时（如多表关联查询），
+    需要在这里手写SQL语句。
+
+    【XML映射文件命名规则】
+    文件名必须和 Mapper 接口名一致：AssetInfoMapper.java → AssetInfoMapper.xml
+    namespace 必须是 Mapper 接口的全限定类名
+-->
+<mapper namespace="com.eam.system.mapper.AssetInfoMapper">
+
+    <!--
+        根据资产编码查询资产信息
+        id：对应Mapper接口中的方法名
+        resultType：返回结果的Java类型
+        #{assetCode}：MyBatis的参数占位符，会自动进行预编译防止SQL注入
+    -->
+    <select id="selectByAssetCode" resultType="com.eam.system.domain.AssetInfo">
+        SELECT *
+        FROM asset_info
+        WHERE asset_code = #{assetCode}
+          AND del_flag = '0'
+    </select>
+
+</mapper>

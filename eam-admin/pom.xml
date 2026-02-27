@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    eam-admin 启动模块的POM文件
+    这是整个应用的入口模块，包含：
+    - Spring Boot启动类（main方法）
+    - application.yml配置文件
+    - 数据库驱动等运行时依赖
+
+    这个模块依赖eam-system，通过传递依赖获得所有其他模块的功能
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.eam</groupId>
+        <artifactId>eam-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>eam-admin</artifactId>
+    <description>启动模块 - 应用入口</description>
+
+    <!-- 打包方式为jar，Spring Boot会打成可执行的fat jar -->
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <!-- 依赖系统管理模块（通过传递依赖获得所有模块） -->
+        <dependency>
+            <groupId>com.eam</groupId>
+            <artifactId>eam-system</artifactId>
+        </dependency>
+
+        <!--
+            MySQL驱动：Java连接MySQL数据库的JDBC驱动
+            runtime scope表示只在运行时需要，编译时不需要
+            因为我们通过MyBatis Plus操作数据库，不直接调用驱动API
+        -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+            Druid连接池：阿里巴巴开源的数据库连接池
+            连接池可以复用数据库连接，避免频繁创建/销毁连接带来的性能损耗
+        -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-3-starter</artifactId>
+            <version>1.2.21</version>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                Spring Boot Maven插件：用于打包可执行jar
+                运行命令：mvn spring-boot:run 可以直接启动项目
+                打包命令：mvn package 会生成可执行的jar文件
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- 排除Lombok，它只在编译时需要 -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

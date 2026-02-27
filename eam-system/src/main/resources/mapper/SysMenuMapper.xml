@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.eam.system.mapper.SysMenuMapper">
+
+    <!--
+        根据用户ID查询菜单列表
+        三表关联：sys_menu → sys_role_menu → sys_user_role
+        DISTINCT 去重（一个用户可能有多个角色，角色之间的菜单可能重复）
+    -->
+    <select id="selectMenusByUserId" resultType="com.eam.system.domain.SysMenu">
+        SELECT DISTINCT m.menu_id, m.menu_name, m.parent_id, m.order_num,
+               m.path, m.component, m.menu_type, m.perms, m.icon,
+               m.visible, m.status, m.create_time
+        FROM sys_menu m
+        INNER JOIN sys_role_menu rm ON m.menu_id = rm.menu_id
+        INNER JOIN sys_user_role ur ON rm.role_id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND m.status = '0'
+        ORDER BY m.parent_id, m.order_num
+    </select>
+
+    <!--
+        根据用户ID查询权限标识集合
+        返回权限字符串，如：system:user:list, system:user:add
+        只查询按钮类型(F)和菜单类型(C)的perms，目录(M)通常没有perms
+    -->
+    <select id="selectPermsByUserId" resultType="java.lang.String">
+        SELECT DISTINCT m.perms
+        FROM sys_menu m
+        INNER JOIN sys_role_menu rm ON m.menu_id = rm.menu_id
+        INNER JOIN sys_user_role ur ON rm.role_id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND m.status = '0'
+          AND m.perms IS NOT NULL
+          AND m.perms != ''
+    </select>
+
+    <!--
+        根据角色ID查询菜单ID列表
+        用于编辑角色时回显已分配的菜单
+    -->
+    <select id="selectMenuIdsByRoleId" resultType="java.lang.Long">
+        SELECT menu_id
+        FROM sys_role_menu
+        WHERE role_id = #{roleId}
+    </select>
+
+</mapper>

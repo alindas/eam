@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    eam-system 系统管理模块的POM文件
+    这个模块包含系统管理的核心业务代码：
+    - 用户管理、角色管理、菜单管理（RBAC权限模型）
+    - 字典管理、部门管理、员工管理
+    - 系统配置、操作日志
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.eam</groupId>
+        <artifactId>eam-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>eam-system</artifactId>
+    <description>系统管理模块 - 用户、角色、权限、字典、部门</description>
+
+    <dependencies>
+        <!--
+            依赖框架模块（传递依赖链：eam-system → eam-framework → eam-common）
+            通过Maven的传递依赖特性，引入eam-framework会自动获得eam-common
+        -->
+        <dependency>
+            <groupId>com.eam</groupId>
+            <artifactId>eam-framework</artifactId>
+        </dependency>
+
+        <!-- EasyExcel：用于资产数据的Excel导入导出 -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

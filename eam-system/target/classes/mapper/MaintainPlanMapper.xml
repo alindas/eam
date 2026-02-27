@@ -1,0 +1,44 @@
+<!-- ============================================================
+     维保计划 Mapper XML - 自定义SQL查询
+
+     【到期计划查询】
+     selectDuePlans 用于查询 next_maintain_time <= NOW() 的启用状态计划，
+     这些计划需要生成维修工单或发送提醒通知。
+     ============================================================ -->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.eam.system.mapper.MaintainPlanMapper">
+
+    <!--
+      查询已到期的维保计划
+
+      【SQL逻辑】
+      next_maintain_time <= NOW()  → 下次维保时间已到或已过
+      AND status = '0'             → 只查启用状态的计划
+      AND del_flag = '0'           → 排除已删除的记录
+
+      【NOW() 函数】
+      MySQL 内置函数，返回当前日期和时间（如 2024-06-15 10:30:00）。
+
+      【使用场景】
+      定时任务每天执行一次此查询，找出所有到期的维保计划，
+      然后为每个到期计划：
+      1. 生成维修工单（自动派工）
+      2. 或发送维保提醒通知给负责人
+    -->
+    <select id="selectDuePlans" resultType="com.eam.system.domain.MaintainPlan">
+        SELECT plan_id, plan_code, plan_name, asset_id, asset_code, asset_name,
+               maintain_type, cycle_type, cycle_value, maintain_content,
+               estimated_hours, estimated_cost, responsible_id, responsible_name,
+               last_maintain_time, next_maintain_time, status,
+               create_by, create_time, update_by, update_time, remark
+        FROM maintain_plan
+        WHERE next_maintain_time &lt;= NOW()
+          AND status = '0'
+          AND del_flag = '0'
+        ORDER BY next_maintain_time ASC
+    </select>
+
+</mapper>

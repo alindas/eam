@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    这是Maven的POM（Project Object Model）文件，是Maven项目的核心配置文件。
+    POM文件定义了项目的基本信息、依赖管理、构建配置等。
+
+    【多模块项目说明】
+    本项目采用多模块结构，将代码按功能拆分为独立模块：
+    - eam-common：公共模块，存放工具类、通用响应体、常量等
+    - eam-framework：框架模块，存放安全配置、JWT、MyBatis Plus配置等
+    - eam-system：系统管理模块，存放用户、角色、权限、字典等
+    - eam-admin：启动模块，包含Application启动类和配置文件
+
+    依赖关系：eam-admin → eam-system → eam-framework → eam-common
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        【parent标签】继承Spring Boot的父POM
+        继承后可以使用Spring Boot预定义的依赖版本，避免版本冲突
+        类似于Java中的类继承，子项目自动获得父POM的配置
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.3</version>
+        <relativePath/> <!-- 从Maven仓库查找父POM，而非本地路径 -->
+    </parent>
+
+    <!-- 本项目的坐标信息（类似于一个人的身份证号，在Maven世界中唯一标识一个项目） -->
+    <groupId>com.eam</groupId>              <!-- 组织/公司标识，通常是域名反转 -->
+    <artifactId>eam-parent</artifactId>      <!-- 项目名称标识 -->
+    <version>1.0.0</version>                 <!-- 项目版本号 -->
+    <packaging>pom</packaging>               <!-- 打包方式：pom表示这是一个父项目，不会生成jar包 -->
+    <name>EAM智维管理系统</name>
+    <description>企业资产全生命周期管理系统 - 基于Spring Boot 3 + MyBatis Plus</description>
+
+    <!--
+        【modules标签】声明所有子模块
+        Maven会按照依赖关系自动决定构建顺序
+    -->
+    <modules>
+        <module>eam-common</module>
+        <module>eam-framework</module>
+        <module>eam-system</module>
+        <module>eam-admin</module>
+    </modules>
+
+    <!--
+        【properties标签】定义变量，方便统一管理版本号
+        使用 ${变量名} 的方式在其他地方引用
+    -->
+    <properties>
+        <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- MyBatis Plus：MyBatis的增强版，提供了很多便捷的CRUD方法 -->
+        <mybatis-plus.version>3.5.5</mybatis-plus.version>
+        <!-- JJWT：Java JWT库，用于生成和解析JWT Token -->
+        <jjwt.version>0.12.5</jjwt.version>
+        <!-- Hutool：国产Java工具类库，提供大量实用方法 -->
+        <hutool.version>5.8.25</hutool.version>
+        <!-- EasyExcel：阿里巴巴开源的Excel处理库，内存占用低 -->
+        <easyexcel.version>3.3.3</easyexcel.version>
+    </properties>
+
+    <!--
+        【dependencyManagement标签】依赖版本管理
+        注意：这里只是声明版本号，并不会真正引入依赖！
+        子模块引用时不需要写version，会自动使用这里定义的版本
+        好处：所有模块使用统一的依赖版本，避免版本冲突
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- ===== 项目内部模块 ===== -->
+            <dependency>
+                <groupId>com.eam</groupId>
+                <artifactId>eam-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.eam</groupId>
+                <artifactId>eam-framework</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.eam</groupId>
+                <artifactId>eam-system</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- ===== 第三方依赖 ===== -->
+
+            <!-- MyBatis Plus：Spring Boot 3 专用的starter -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- JWT相关：分为API层、实现层、JSON序列化层三个包 -->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+                <scope>runtime</scope> <!-- runtime表示运行时才需要，编译时不需要 -->
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
+                <scope>runtime</scope>
+            </dependency>
+
+            <!-- Hutool工具类库 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- EasyExcel：Excel导入导出 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>${easyexcel.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

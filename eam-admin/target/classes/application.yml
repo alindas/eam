@@ -1,0 +1,80 @@
+# =============================================================
+# EAM智维管理系统 - 应用配置文件
+# =============================================================
+# 【YAML格式说明】
+# YAML使用缩进表示层级关系，类似Python
+# 冒号后面必须有一个空格
+# 同一层级的配置项缩进必须一致
+# =============================================================
+
+# ----- 服务器配置 -----
+server:
+  port: 8080                    # 应用启动端口号
+  servlet:
+    context-path: /api          # 上下文路径，所有接口都以 /api 开头
+
+# ----- Spring 核心配置 -----
+spring:
+  application:
+    name: eam-system            # 应用名称
+
+  # ----- 数据库配置 -----
+  # 【说明】请根据你本地的MySQL配置修改以下参数
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource   # 使用Druid连接池
+    driver-class-name: com.mysql.cj.jdbc.Driver     # MySQL 8.x 的驱动类
+    url: jdbc:mysql://localhost:3306/eam_db?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root              # 数据库用户名（请修改为你的）
+    password: root              # 数据库密码（请修改为你的）
+    # Druid连接池配置
+    druid:
+      initial-size: 5           # 初始化连接数
+      min-idle: 5               # 最小空闲连接数
+      max-active: 20            # 最大活跃连接数
+      max-wait: 60000           # 获取连接的最大等待时间（毫秒）
+
+  # ----- Redis配置 -----
+  # 【说明】请根据你本地的Redis配置修改以下参数
+  data:
+    redis:
+      host: localhost           # Redis服务器地址
+      port: 6379                # Redis端口号
+      password:                 # Redis密码（没有密码则留空）
+      database: 0               # 使用的数据库编号（0-15）
+      timeout: 10000            # 连接超时时间（毫秒）
+
+  # ----- Jackson JSON配置 -----
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss   # 日期格式化
+    time-zone: Asia/Shanghai            # 时区设置
+
+# ----- MyBatis Plus配置 -----
+mybatis-plus:
+  # Mapper XML文件的位置（classpath*表示扫描所有模块的资源文件）
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    # 开启驼峰命名自动映射：数据库字段 user_name → Java属性 userName
+    map-underscore-to-camel-case: true
+    # 开发阶段可以开启SQL日志，生产环境建议关闭
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      # 主键策略：使用数据库自增ID
+      id-type: auto
+      # 逻辑删除配置（软删除：不真正删除数据，而是标记为已删除）
+      logic-delete-field: delFlag      # 逻辑删除字段名
+      logic-delete-value: 1            # 已删除的值
+      logic-not-delete-value: 0        # 未删除的值
+
+# ----- JWT配置 -----
+jwt:
+  secret: EamSystemSecretKey2024ForJwtTokenGenerationAndValidation   # JWT签名密钥（生产环境请使用更复杂的密钥）
+  expiration: 86400000          # Token过期时间：24小时（单位：毫秒）
+  header: Authorization         # Token在HTTP请求头中的名称
+  prefix: "Bearer "             # Token前缀（注意Bearer后有一个空格）
+
+# ----- 日志配置 -----
+logging:
+  level:
+    com.eam: debug              # 项目代码的日志级别设为debug，方便开发调试
+    org.springframework: warn   # Spring框架的日志级别设为warn，减少输出

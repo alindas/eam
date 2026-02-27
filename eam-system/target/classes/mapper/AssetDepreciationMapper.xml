@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.eam.system.mapper.AssetDepreciationMapper">
+
+    <!--
+        查询某资产的折旧记录（按年月倒序排列）
+        最新的折旧记录排在前面
+    -->
+    <select id="selectByAssetId" resultType="com.eam.system.domain.AssetDepreciation">
+        SELECT *
+        FROM asset_depreciation
+        WHERE asset_id = #{assetId}
+        ORDER BY depreciation_year DESC, depreciation_month DESC
+    </select>
+
+</mapper>

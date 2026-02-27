@@ -1,0 +1,48 @@
+<!-- ============================================================
+     备件管理 Mapper XML - 自定义SQL查询
+
+     【库存预警查询】
+     这个 XML 中最重要的查询是 selectLowStockParts，
+     它用于检测哪些备件的当前库存量低于安全库存量。
+     这是预警系统的核心数据来源之一。
+     ============================================================ -->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.eam.system.mapper.BaseSparePartMapper">
+
+    <!--
+      查询库存不足的备件
+
+      【SQL逻辑】
+      stock_quantity < min_stock → 实际库存 小于 安全库存
+      AND status = '0'          → 只查正常状态的备件（停用的不管）
+      AND del_flag = '0'        → 排除已删除的记录
+
+      【为什么用 < 而不是 <= ？】
+      因为 min_stock 是"最低库存"，等于最低库存时还算安全，
+      低于最低库存时才需要预警。这是一个业务约定。
+    -->
+    <select id="selectLowStockParts" resultType="com.eam.system.domain.BaseSparePart">
+        SELECT part_id, part_code, part_name, part_category, model,
+               unit, unit_price, stock_quantity, min_stock, max_stock,
+               location_id, supplier_id, supplier_name, applicable_asset,
+               status, create_by, create_time, remark
+        FROM base_spare_part
+        WHERE stock_quantity &lt; min_stock
+          AND status = '0'
+          AND del_flag = '0'
+        ORDER BY (min_stock - stock_quantity) DESC
+    </select>
+    <!--
+      【&lt; 是什么？】
+      在 XML 中，< 是特殊字符（标签起始符），不能直接使用。
+      需要用 XML 实体引用 &lt; 来代替 < 符号。
+      同理，> 可以用 &gt; 代替（但 > 在 XML 中通常可以直接使用）。
+
+      ORDER BY (min_stock - stock_quantity) DESC
+      按照缺口量降序排列，缺口最大的排在最前面，方便优先处理。
+    -->
+
+</mapper>

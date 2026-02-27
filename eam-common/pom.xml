@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    eam-common 公共模块的POM文件
+    这个模块存放整个项目都会用到的公共代码：
+    - 统一响应体（Result）
+    - 基础实体类（BaseEntity）
+    - 全局异常处理
+    - 工具类、常量、枚举等
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 指向父POM，继承父POM的配置 -->
+    <parent>
+        <groupId>com.eam</groupId>
+        <artifactId>eam-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>eam-common</artifactId>
+    <description>公共模块 - 工具类、通用响应、常量</description>
+
+    <!--
+        【dependencies标签】声明本模块需要的依赖
+        注意和dependencyManagement的区别：
+        - dependencyManagement只声明版本，不引入
+        - dependencies会真正引入依赖
+    -->
+    <dependencies>
+        <!--
+            spring-boot-starter-web：Web开发的核心starter
+            包含了：Spring MVC、内嵌Tomcat、JSON处理（Jackson）等
+            starter是Spring Boot的一个重要概念，它把相关的依赖打包在一起
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+            spring-boot-starter-validation：参数校验
+            提供了 @NotBlank、@Size、@Email 等注解
+            用于自动校验前端传来的参数是否合法
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+            Lombok：通过注解自动生成getter/setter/构造方法等
+            大幅减少样板代码（boilerplate code）
+            常用注解：@Data、@Getter、@Setter、@Builder、@AllArgsConstructor
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional> <!-- optional=true表示依赖不会传递给引用此模块的其他模块 -->
+        </dependency>
+
+        <!-- Hutool工具类库：提供字符串处理、日期处理、加密等常用方法 -->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+        </dependency>
+
+        <!--
+            Jackson注解：用于JSON序列化/反序列化
+            比如 @JsonFormat 控制日期格式，@JsonIgnore 忽略某个字段
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+        </dependency>
+
+        <!--
+            MyBatis Plus注解包：BaseEntity中使用了@TableField、@TableLogic等注解
+            只引入注解包，不引入完整的mybatis-plus（完整的在framework模块引入）
+        -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-annotation</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+    </dependencies>
+</project>
