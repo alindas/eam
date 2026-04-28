@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    eam-framework 框架模块的POM文件
+    这个模块负责项目的基础框架配置：
+    - Spring Security 安全框架配置
+    - JWT Token 生成与解析
+    - MyBatis Plus 数据库访问配置
+    - Redis 缓存配置
+    - AOP 面向切面编程（用于操作日志记录）
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.eam</groupId>
+        <artifactId>eam-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>eam-framework</artifactId>
+    <description>框架模块 - 安全认证、数据库、缓存配置</description>
+
+    <dependencies>
+        <!-- 依赖公共模块，获得工具类、统一响应体等 -->
+        <dependency>
+            <groupId>com.eam</groupId>
+            <artifactId>eam-common</artifactId>
+        </dependency>
+
+        <!--
+            Spring Security：Spring生态的安全框架
+            提供身份认证（Authentication）和授权（Authorization）功能
+            本项目用它来实现JWT登录和RBAC权限控制
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!--
+            Spring Data Redis：Redis操作的Spring封装
+            Redis是一个内存数据库，读写速度极快，适合做缓存
+            本项目用Redis缓存用户权限信息和Token黑名单
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!--
+            MyBatis Plus：MyBatis的增强工具
+            在MyBatis基础上只做增强不做改变，简化开发
+            内置了通用的Mapper和Service，自动生成基础SQL
+        -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <!-- JWT相关依赖：用于生成和验证JSON Web Token -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+        </dependency>
+
+        <!--
+            Spring AOP：面向切面编程
+            AOP可以在不修改业务代码的情况下，添加额外功能（如日志记录）
+            本项目用AOP自动记录操作日志
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

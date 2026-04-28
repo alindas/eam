@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.eam.system.mapper.InspectRecordItemMapper">
+
+    <!-- 根据记录ID查询所有明细 -->
+    <select id="selectByRecordId" resultType="com.eam.system.domain.InspectRecordItem">
+        SELECT record_item_id, record_id, item_id, item_name,
+               standard_value, actual_value, is_normal,
+               abnormal_level, abnormal_desc, photo_url, create_time
+        FROM inspect_record_item
+        WHERE record_id = #{recordId}
+        ORDER BY record_item_id ASC
+    </select>
+
+</mapper>
